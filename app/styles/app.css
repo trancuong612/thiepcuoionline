@@ -5420,3 +5420,477 @@ p {
 .signature-wedding .sig-section .sig-schedule-title.sig-script {
   font-size: clamp(45px, 11vw, 61px);
 }
+/* ================================================================
+  LỜI HẸN STUDIO — SIGNATURE V3
+  Dán đoạn này CUỐI app/styles/app.css, SAU toàn bộ CSS V1 + V2.
+  Chỉ ảnh hưởng Midnight Pearl / Lavender Bloom.
+================================================================ */
+
+/* 1) Tên chú rể trên – cô dâu dưới, không còn ép 2 tên trên một dòng */
+.signature-wedding .sig-couple-stack,
+.signature-wedding .sig-save-name.sig-couple-stack,
+.signature-wedding .sig-thanks-content .sig-end-names {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  gap: 0;
+  text-align: center;
+}
+.signature-wedding .sig-couple-stack > span {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+  line-height: 1.12;
+}
+.signature-wedding .sig-couple-stack > em,
+.signature-wedding .sig-thanks-content .sig-end-names > i {
+  display: block !important;
+  padding: 0;
+  margin: 1px 0 3px;
+  font-size: 0.52em !important;
+  line-height: 1.05;
+  font-weight: 400;
+  font-style: normal;
+}
+.signature-wedding .sig-cover-caption .sig-midnight-names.sig-couple-stack {
+  font-size: clamp(43px, 10.7vw, 67px);
+  line-height: 1.07;
+  max-width: min(100%, 430px);
+  margin: 0 auto 12px;
+  text-shadow: 0 3px 12px rgba(5, 25, 45, 0.45);
+}
+.signature-wedding .sig-save-name.sig-couple-stack {
+  font: 500 clamp(25px, 6.7vw, 31px) / 1.15 var(--sig-font);
+  margin: 16px auto 20px;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.signature-wedding .sig-lavender-names.sig-couple-stack {
+  font-size: clamp(44px, 10vw, 60px) !important;
+  line-height: 1.08;
+  margin: 0 auto 28px !important;
+}
+.signature-wedding .sig-thanks-content .sig-end-names {
+  font-family: var(--sig-script);
+  font-size: clamp(39px, 10vw, 58px);
+  line-height: 1.1;
+  color: #fff;
+  padding: 0 5px;
+}
+.opening-midnight-pearl .opening-names.opening-signature-names,
+.opening-lavender-bloom .opening-names.opening-signature-names {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  font-size: clamp(38px, 9vw, 53px);
+  line-height: 1.12;
+  text-align: center;
+}
+.opening-signature-names > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.opening-signature-names > em {
+  font-size: 0.6em;
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* 2) Nhà gái & nhà trai: hai ảnh chân dung riêng + tên bố mẹ dễ đọc */
+.signature-wedding .sig-family-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 9px;
+  margin: 28px auto 40px;
+  max-width: 430px;
+}
+.signature-wedding .sig-family-card {
+  min-width: 0;
+  text-align: center;
+  padding: 10px 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--sig-accent) 55%, transparent);
+  background: #fffefa;
+  box-shadow: 0 8px 22px rgba(26, 36, 52, 0.055);
+}
+.theme-lavender-bloom .sig-family-card {
+  background: #fdf7fb;
+  border-color: #ddcada;
+}
+.signature-wedding .sig-family-portrait {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 4px solid #fff;
+  background: var(--sig-soft);
+  box-shadow: 0 3px 10px rgba(30, 30, 55, 0.1);
+  margin: 0 auto 14px;
+}
+.signature-wedding .sig-family-portrait img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 32%;
+}
+.signature-wedding .sig-family-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--sig-accent);
+  font: 58px/1 var(--sig-script);
+  background: linear-gradient(150deg, #faf7f5, #ece3e8);
+}
+.signature-wedding .sig-family-label {
+  display: block;
+  font: 700 10px/1.6 var(--sig-body);
+  letter-spacing: 0.09em;
+  color: var(--sig-dark);
+  text-transform: uppercase;
+}
+.signature-wedding .sig-family-parent-names {
+  max-width: 100%;
+  margin: 10px auto 0;
+  font: 500 clamp(14px, 3.6vw, 17px) / 1.65 "DM Sans", Arial, sans-serif;
+  letter-spacing: 0;
+  color: var(--sig-ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.signature-wedding .sig-family-flourish {
+  display: block;
+  align-self: center;
+  font-size: 22px;
+  line-height: 1;
+  margin-top: 3px;
+}
+
+/* 3) Lịch & ảnh cưới nằm cạnh nhau (kể cả trên màn hình điện thoại) */
+.signature-wedding .sig-calendar-with-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+  align-items: stretch;
+  gap: 12px;
+  margin: 28px auto 18px;
+  max-width: 432px;
+}
+.signature-wedding .sig-calendar-with-photo .sig-calendar {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 11px 5px 12px;
+  border: 1px solid rgba(170, 160, 158, 0.32);
+  border-radius: 0;
+  box-shadow: 0 5px 18px rgba(25, 30, 55, 0.06);
+}
+.signature-wedding .sig-calendar-with-photo .sig-calendar-heading {
+  gap: 3px;
+  margin: 0 1px 12px;
+  font-size: clamp(21px, 5.2vw, 29px);
+  white-space: nowrap;
+}
+.signature-wedding .sig-calendar-with-photo .sig-calendar-heading strong {
+  font-size: clamp(21px, 5.2vw, 28px);
+}
+.signature-wedding .sig-calendar-with-photo .sig-calendar-grid {
+  gap: 1px;
+}
+.signature-wedding .sig-calendar-with-photo .sig-calendar-grid > * {
+  height: clamp(21px, 6.1vw, 34px);
+  font-size: clamp(9px, 2.4vw, 11px);
+}
+.signature-wedding .sig-calendar-with-photo .sig-calendar-grid b {
+  font-size: clamp(8px, 2vw, 10px);
+}
+.signature-wedding
+  .sig-calendar-with-photo
+  .sig-calendar-grid
+  .is-wedding-day
+  i {
+  font-size: clamp(21px, 5.5vw, 30px);
+}
+.signature-wedding .sig-calendar-photo {
+  min-width: 0;
+  min-height: 100%;
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 5px solid #fff;
+  background: var(--sig-soft);
+  box-shadow: 0 5px 21px rgba(33, 34, 50, 0.12);
+}
+.signature-wedding .sig-calendar-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 245px;
+  display: block;
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+.signature-wedding .sig-calendar-photo-placeholder {
+  min-height: 245px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #f6f0f5, #ced1d6);
+  font: 56px var(--sig-script);
+  color: var(--sig-accent);
+}
+.signature-wedding .sig-calendar-photo figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 25px 4px 13px;
+  background: linear-gradient(transparent, rgba(14, 30, 50, 0.67));
+  color: #fff;
+  font: 29px/1.1 var(--sig-script);
+  text-align: center;
+}
+.theme-lavender-bloom .sig-calendar-photo figcaption {
+  background: linear-gradient(transparent, rgba(90, 50, 80, 0.7));
+}
+
+/* 4) Admin: phân biệt 3 ảnh mới trong hai nhóm upload */
+.signature-photo-editor {
+  margin-top: 19px;
+  padding: 19px 16px 17px;
+}
+.signature-photo-help {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #766e76;
+  margin: 5px 0 14px;
+}
+.signature-photo-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+}
+.signature-photo-preview img {
+  width: 128px;
+  height: 158px;
+  object-fit: cover;
+  border: 1px solid #e2d8df;
+  border-radius: 9px;
+}
+.signature-photo-preview button {
+  padding: 6px 10px;
+  border: 1px solid #cbbdc7;
+  background: #fff;
+  color: #76596e;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.signature-family-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+.signature-family-upload-card {
+  min-width: 0;
+  padding: 13px 11px;
+  background: #faf8f9;
+  border: 1px solid #e6dfe4;
+  border-radius: 11px;
+}
+.signature-family-upload-card > strong {
+  display: block;
+  margin: 0 0 13px;
+  color: #64586a;
+  font: 700 12px/1.55 "DM Sans", Arial, sans-serif;
+}
+.signature-family-upload-card .upload-picker {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .signature-wedding .sig-section-calendar {
+    padding-inline: 14px;
+  }
+  .signature-wedding .sig-calendar-with-photo {
+    gap: 8px;
+  }
+  .signature-wedding .sig-family-row {
+    column-gap: 6px;
+  }
+  .signature-wedding .sig-family-card {
+    padding-inline: 6px;
+  }
+  .signature-wedding .sig-family-parent-names {
+    font-size: 14px;
+  }
+  .signature-wedding .sig-family-label {
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+  .signature-wedding .sig-cover-caption .sig-midnight-names.sig-couple-stack {
+    font-size: clamp(40px, 12vw, 51px);
+  }
+}
+@media (max-width: 350px) {
+  .signature-wedding .sig-calendar-with-photo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .signature-wedding .sig-calendar-photo {
+    min-height: 210px;
+  }
+  .signature-wedding .sig-calendar-photo img,
+  .signature-wedding .sig-calendar-photo-placeholder {
+    min-height: 210px;
+  }
+  .signature-family-upload-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =========================================
+   LOI HEN STUDIO - ALBUM V4
+   Midnight Pearl & Lavender Bloom
+   Giữ nguyên tỷ lệ ảnh gốc
+========================================= */
+
+.signature-wedding .sig-album-v4 {
+  width: 100%;
+  max-width: 520px;
+  margin: 24px auto 0;
+  box-sizing: border-box;
+}
+
+/* Ảnh chính */
+.signature-wedding .sig-album-v4-feature {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+  margin: 0 0 14px;
+  padding: 6px;
+  box-sizing: border-box;
+  background: #ffffff;
+  box-shadow: 0 5px 22px rgba(0, 0, 0, 0.12);
+}
+
+.signature-wedding .sig-album-v4-feature img {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  max-height: none;
+  object-fit: contain !important;
+  object-position: center;
+}
+
+/* Chữ nằm bên dưới, không che ảnh */
+.signature-wedding .sig-album-v4-feature figcaption {
+  position: static;
+  display: block;
+  padding: 12px 5px 7px;
+  text-align: center;
+  font-family: "Great Vibes", cursive;
+  font-size: 35px;
+  line-height: 1.2;
+  color: var(--sig-dark);
+  background: transparent;
+}
+
+/* Album nhỏ: chia 2 cột linh hoạt */
+.signature-wedding .sig-album-v4-tiles {
+  column-count: 2;
+  column-gap: 12px;
+  width: 100%;
+}
+
+/* Trường hợp chỉ còn 1 ảnh */
+.signature-wedding .sig-album-v4-tiles-single {
+  column-count: 1;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.signature-wedding .sig-album-v4-item {
+  display: inline-block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 12px;
+  padding: 5px;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.signature-wedding .sig-album-v4-item img {
+  display: block;
+  width: 100%;
+  height: auto !important;
+  max-height: none;
+  object-fit: contain !important;
+  object-position: center;
+}
+
+/* Trang trí cuối album */
+.signature-wedding .sig-album-v4-ornament {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 9px;
+  color: var(--sig-accent);
+}
+
+/* Midnight Pearl */
+.theme-midnight-pearl .sig-album-v4-feature,
+.theme-midnight-pearl .sig-album-v4-item {
+  border: 1px solid #d9e0e8;
+}
+
+/* Lavender Bloom */
+.theme-lavender-bloom .sig-album-v4-feature,
+.theme-lavender-bloom .sig-album-v4-item {
+  border: 1px solid #eadbe5;
+  background: #fffafc;
+}
+
+/* Điện thoại */
+@media (max-width: 520px) {
+  .signature-wedding .sig-album-v4 {
+    margin-top: 18px;
+  }
+
+  .signature-wedding .sig-album-v4-tiles {
+    column-gap: 8px;
+  }
+
+  .signature-wedding .sig-album-v4-item {
+    margin-bottom: 8px;
+    padding: 4px;
+  }
+
+  .signature-wedding .sig-album-v4-feature {
+    margin-bottom: 10px;
+    padding: 4px;
+  }
+}
+
+/* Màn hình rất nhỏ */
+@media (max-width: 340px) {
+  .signature-wedding .sig-album-v4-tiles {
+    column-count: 1;
+  }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { prettyDate, safeUrl } from "../lib/invitations";
+import { prettyDate, safeUrl, coupleNameStyle } from "../lib/invitations";
 
 const DEMO_COVERS = {
   romantic:
@@ -59,6 +59,8 @@ export default function OpeningExperience({
 }) {
   const themeKey = THEMES[variant] ? variant : "romantic";
   const theme = THEMES[themeKey];
+  const signatureTemplate =
+    themeKey === "midnight-pearl" || themeKey === "lavender-bloom";
 
   const [phase, setPhase] = useState("closed");
   const timerRef = useRef(null);
@@ -163,10 +165,23 @@ export default function OpeningExperience({
 
             <p className="opening-title">{theme.title}</p>
 
-            <h2 className="opening-names">
-              <span>{bride}</span>
-              <em>&</em>
-              <span>{groom}</span>
+            <h2
+              className={`opening-names ${
+                signatureTemplate ? "opening-signature-names" : ""
+              }`}>
+              {signatureTemplate ? (
+                <>
+                  <span style={coupleNameStyle(groom)}>{groom}</span>
+                  <em>&amp;</em>
+                  <span style={coupleNameStyle(bride)}>{bride}</span>
+                </>
+              ) : (
+                <>
+                  <span>{bride}</span>
+                  <em>&amp;</em>
+                  <span>{groom}</span>
+                </>
+              )}
             </h2>
 
             <div className="opening-divider">

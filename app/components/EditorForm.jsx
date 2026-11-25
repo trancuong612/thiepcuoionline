@@ -7,8 +7,16 @@ import MusicPicker from "./MusicPicker";
 const textFields = [
   { name: "bride", label: "Tên cô dâu", required: true },
   { name: "groom", label: "Tên chú rể", required: true },
-  { name: "brideParents", label: "Thông tin nhà gái" },
-  { name: "groomParents", label: "Thông tin nhà trai" },
+  {
+    name: "brideParents",
+    label: "Tên bố mẹ nhà gái (mỗi người một dòng)",
+    multiline: true,
+  },
+  {
+    name: "groomParents",
+    label: "Tên bố mẹ nhà trai (mỗi người một dòng)",
+    multiline: true,
+  },
   { name: "subtitle", label: "Lời mời ngắn" },
   { name: "story", label: "Chuyện tình yêu", multiline: true },
   { name: "eventTitle", label: "Tên buổi lễ" },
@@ -444,6 +452,81 @@ export default function EditorForm({
                 </small>
               )}
             </div>
+
+            {/* ẢNH RIÊNG CHO HAI MẪU SIGNATURE */}
+            {signature && (
+              <>
+                <fieldset className="signature-editor-group signature-photo-editor">
+                  <legend>02. ẢNH CƯỚI CẠNH LỊCH</legend>
+                  <p className="signature-photo-help">
+                    Ảnh này hiển thị riêng bên phải lịch cưới; không lấy từ
+                    album.
+                  </p>
+                  <PhotoUploader
+                    label="Tải ảnh cạnh lịch cưới"
+                    onUpload={(url) => update("calendarImage", url)}
+                  />
+                  {data.calendarImage && (
+                    <div className="signature-photo-preview">
+                      <img
+                        src={data.calendarImage}
+                        alt="Ảnh cạnh lịch cưới hiện tại"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => update("calendarImage", "")}>
+                        Xóa ảnh cạnh lịch
+                      </button>
+                    </div>
+                  )}
+                </fieldset>
+                <fieldset className="signature-editor-group signature-photo-editor">
+                  <legend>03. CHÂN DUNG CÔ DÂU & CHÚ RỂ Ở HAI GIA ĐÌNH</legend>
+                  <div className="signature-family-upload-grid">
+                    <div className="signature-family-upload-card">
+                      <strong>NHÀ GÁI — ẢNH CÔ DÂU</strong>
+                      <PhotoUploader
+                        label="Tải ảnh chân dung cô dâu"
+                        onUpload={(url) => update("bridePortraitImage", url)}
+                      />
+                      {data.bridePortraitImage && (
+                        <div className="signature-photo-preview">
+                          <img
+                            src={data.bridePortraitImage}
+                            alt="Ảnh cô dâu hiện tại"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => update("bridePortraitImage", "")}>
+                            Xóa ảnh cô dâu
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <div className="signature-family-upload-card">
+                      <strong>NHÀ TRAI — ẢNH CHÚ RỂ</strong>
+                      <PhotoUploader
+                        label="Tải ảnh chân dung chú rể"
+                        onUpload={(url) => update("groomPortraitImage", url)}
+                      />
+                      {data.groomPortraitImage && (
+                        <div className="signature-photo-preview">
+                          <img
+                            src={data.groomPortraitImage}
+                            alt="Ảnh chú rể hiện tại"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => update("groomPortraitImage", "")}>
+                            Xóa ảnh chú rể
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </fieldset>
+              </>
+            )}
 
             {/* ALBUM ẢNH */}
             <div className="field">

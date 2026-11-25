@@ -107,6 +107,13 @@ export default function TemplateRenderer({
     groom: data.groom || (preview ? "Tên chú rể" : ""),
 
     coverImage: data.coverImage || (preview ? demo.cover : ""),
+    // Ba ảnh riêng cho hai mẫu Signature; khi xuất bản chỉ sử dụng ảnh thật đã lưu.
+    calendarImage:
+      data.calendarImage || (preview ? demo.gallery[1] || demo.cover : ""),
+    bridePortraitImage:
+      data.bridePortraitImage || (preview ? demo.gallery[2] || demo.cover : ""),
+    groomPortraitImage:
+      data.groomPortraitImage || (preview ? demo.gallery[0] || demo.cover : ""),
 
     gallery: displayGallery,
   };

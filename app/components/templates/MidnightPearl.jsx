@@ -1,5 +1,5 @@
 import SignatureWeddingSections from "../SignatureWeddingSections";
-import { safeUrl } from "../../lib/invitations";
+import { safeUrl, coupleNameStyle } from "../../lib/invitations";
 
 function Pearls({ className = "" }) {
   return (
@@ -68,11 +68,11 @@ export default function MidnightPearl({ data, preview, wishes, feedback }) {
             ✧ &nbsp; THE WEDDING &nbsp; ✧
           </div>
           <div className="sig-cover-caption">
-            <span className="sig-script sig-midnight-names">
-              {data.bride}
-              <em> & </em>
-              {data.groom}
-            </span>
+            <div className="sig-script sig-midnight-names sig-couple-stack">
+              <span style={coupleNameStyle(data.groom)}>{data.groom}</span>
+              <em>&amp;</em>
+              <span style={coupleNameStyle(data.bride)}>{data.bride}</span>
+            </div>
             <small>WE ARE GETTING MARRIED</small>
           </div>
         </div>
@@ -94,8 +94,10 @@ export default function MidnightPearl({ data, preview, wishes, feedback }) {
               TO OUR DEAREST FAMILY & FRIENDS
             </span>
             <span className="sig-script sig-save-script">Save the Date</span>
-            <p className="sig-save-name">
-              {data.bride} <span>&</span> {data.groom}
+            <p className="sig-save-name sig-couple-stack">
+              <span style={coupleNameStyle(data.groom)}>{data.groom}</span>
+              <em>&amp;</em>
+              <span style={coupleNameStyle(data.bride)}>{data.bride}</span>
             </p>
             <div className="sig-save-date">
               <span>{month}</span>

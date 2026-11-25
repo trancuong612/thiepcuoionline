@@ -1,5 +1,5 @@
 import SignatureWeddingSections from "../SignatureWeddingSections";
-import { safeUrl } from "../../lib/invitations";
+import { safeUrl, coupleNameStyle } from "../../lib/invitations";
 
 function LavenderSprig({ flip = false }) {
   return (
@@ -82,8 +82,10 @@ export default function LavenderBloom({ data, preview, wishes, feedback }) {
           </p>
           <span className="sig-lavender-date-top">{compactDate}</span>
           <span className="sig-lavender-fine-rule" aria-hidden="true" />
-          <h1 className="sig-script sig-lavender-names">
-            {data.bride} <em>&</em> {data.groom}
+          <h1 className="sig-script sig-lavender-names sig-couple-stack">
+            <span style={coupleNameStyle(data.groom)}>{data.groom}</span>
+            <em>&amp;</em>
+            <span style={coupleNameStyle(data.bride)}>{data.bride}</span>
           </h1>
         </div>
         <div className="sig-lavender-portrait-wrap">

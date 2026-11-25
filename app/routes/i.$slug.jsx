@@ -5,7 +5,7 @@ import TemplateRenderer from "../components/TemplateRenderer";
 import { db } from "../lib/db.server";
 import { text, safeMusicUrl } from "../lib/invitations";
 import LoopMusic from "../components/LoopMusic";
-export async function loader({ params }) {
+export async function loader({ request, params }) {
   const invite = await db.invitation.findUnique({
     where: { slug: params.slug },
     include: {
@@ -18,21 +18,82 @@ export async function loader({ params }) {
   });
   if (!invite || !invite.published)
     throw new Response("Not found", { status: 404 });
-  return json({ invite });
+
+  const pageUrl = new URL(`/i/${encodeURIComponent(invite.slug)}`, request.url)
+    .href;
+
+  return json({ invite, pageUrl });
 }
-export const meta = ({ data }) => [
-  {
-    title: data?.invite
-      ? `${data.invite.content.bride} & ${data.invite.content.groom} | Lời Hẹn`
-      : "Thiệp cưới",
-  },
-  {
-    name: "description",
-    content:
-      data?.invite?.content?.subtitle ||
-      "Trân trọng kính mời đến dự lễ thành hôn.",
-  },
-];
+
+export const meta = ({ data }) => {
+  const content = data?.invite?.content;
+
+  if (!content) {
+    return [{ title: "Thiệp cưới | Lời Hẹn Studio" }];
+  }
+
+  const groom = String(content.groom || "Chú rể").trim();
+  const bride = String(content.bride || "Cô dâu").trim();
+
+  const title = `Thiệp cưới ${groom} & ${bride} | Lời Hẹn Studio`;
+
+  const description = String(
+    content.subtitle || "Trân trọng kính mời bạn đến dự lễ thành hôn.",
+  ).trim();
+
+  const candidates = [
+    content.coverImage,
+    content.calendarImage,
+    ...(Array.isArray(content.gallery) ? content.gallery : []),
+  ];
+
+  const image = candidates.find(
+    (value) => typeof value === "string" && value.trim(),
+  );
+
+  let imageUrl = "";
+
+  if (image) {
+    try {
+      const url = new URL(image, data.pageUrl);
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        imageUrl = url.href;
+      }
+    } catch {
+      // Bỏ qua ảnh có URL không hợp lệ
+    }
+  }
+
+  return [
+    { title },
+    { name: "description", content: description },
+
+    { property: "og:type", content: "website" },
+    { property: "og:locale", content: "vi_VN" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:url", content: data.pageUrl },
+
+    ...(imageUrl
+      ? [
+          { property: "og:image", content: imageUrl },
+          {
+            property: "og:image:alt",
+            content: `Ảnh cưới ${groom} và ${bride}`,
+          },
+          {
+            name: "twitter:card",
+            content: "summary_large_image",
+          },
+          {
+            name: "twitter:image",
+            content: imageUrl,
+          },
+        ]
+      : []),
+  ];
+};
+
 export async function action({ request, params }) {
   const invite = await db.invitation.findUnique({
     where: { slug: params.slug },

@@ -12,6 +12,9 @@ export const sampleContent = {
   address: "Hà Nội, Việt Nam",
   mapUrl: "https://www.google.com/maps",
   coverImage: "",
+  calendarImage: "",
+  bridePortraitImage: "",
+  groomPortraitImage: "",
   gallery: [],
   musicUrl: "",
   musicStart: 0,
@@ -161,6 +164,9 @@ export function sanitizeContent(input) {
     address: text(data.address, 500),
     mapUrl: safeUrl(data.mapUrl),
     coverImage: safeUrl(data.coverImage),
+    calendarImage: safeUrl(data.calendarImage),
+    bridePortraitImage: safeUrl(data.bridePortraitImage),
+    groomPortraitImage: safeUrl(data.groomPortraitImage),
     gallery: Array.isArray(data.gallery)
       ? data.gallery.slice(0, 18).map(safeUrl).filter(Boolean)
       : [],
@@ -194,6 +200,26 @@ export function sanitizeContent(input) {
     brideGiftName: text(data.brideGiftName, 100),
     brideGiftAccount: text(data.brideGiftAccount, 100),
     brideGiftQrImage: safeUrl(data.brideGiftQrImage),
+  };
+}
+
+// Co giãn riêng từng tên trên thiệp để tên dài ít phải xuống dòng.
+// Không cắt bỏ chữ trong tên khách hàng.
+export function coupleNameStyle(value) {
+  const length = Array.from(String(value || "").trim()).length;
+  const scale =
+    length > 30
+      ? 0.48
+      : length > 23
+      ? 0.58
+      : length > 18
+      ? 0.72
+      : length > 13
+      ? 0.88
+      : 1;
+  return {
+    fontSize: `${scale}em`,
+    whiteSpace: length > 30 ? "normal" : "nowrap",
   };
 }
 

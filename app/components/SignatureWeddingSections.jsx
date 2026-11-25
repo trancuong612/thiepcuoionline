@@ -1,7 +1,7 @@
 import { Form } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import ScrollReveal from "./ScrollReveal";
-import { safeUrl } from "../lib/invitations";
+import { safeUrl, coupleNameStyle } from "../lib/invitations";
 
 function getDate(value) {
   if (!value) return null;
@@ -98,17 +98,47 @@ function EventsSection({ data }) {
         khắc hạnh phúc của chúng mình.
       </p>
       <div className="sig-family-row">
-        <div>
-          <span>GIA ĐÌNH NHÀ GÁI</span>
-          <p>{data.brideParents || "Gia đình cô dâu"}</p>
-        </div>
+        <article className="sig-family-card sig-family-bride">
+          <div className="sig-family-portrait">
+            {safeUrl(data.bridePortraitImage) ? (
+              <img
+                src={safeUrl(data.bridePortraitImage)}
+                alt={`Chân dung cô dâu ${data.bride}`}
+                loading="lazy"
+              />
+            ) : (
+              <div className="sig-family-image-placeholder" aria-hidden="true">
+                ♡
+              </div>
+            )}
+          </div>
+          <span className="sig-family-label">GIA ĐÌNH NHÀ GÁI</span>
+          <p className="sig-family-parent-names">
+            {data.brideParents || "Gia đình cô dâu"}
+          </p>
+        </article>
         <span className="sig-family-flourish" aria-hidden="true">
           ❦
         </span>
-        <div>
-          <span>GIA ĐÌNH NHÀ TRAI</span>
-          <p>{data.groomParents || "Gia đình chú rể"}</p>
-        </div>
+        <article className="sig-family-card sig-family-groom">
+          <div className="sig-family-portrait">
+            {safeUrl(data.groomPortraitImage) ? (
+              <img
+                src={safeUrl(data.groomPortraitImage)}
+                alt={`Chân dung chú rể ${data.groom}`}
+                loading="lazy"
+              />
+            ) : (
+              <div className="sig-family-image-placeholder" aria-hidden="true">
+                ♡
+              </div>
+            )}
+          </div>
+          <span className="sig-family-label">GIA ĐÌNH NHÀ TRAI</span>
+          <p className="sig-family-parent-names">
+            {data.groomParents || "Gia đình chú rể"}
+          </p>
+        </article>
       </div>
       <div className="sig-event-list">
         <EventCard data={data} side="bride" />
@@ -204,7 +234,23 @@ function CalendarSection({ data }) {
     <section className="sig-section sig-section-calendar">
       <span className="sig-label">A DATE TO REMEMBER</span>
       <h2 className="sig-section-heading sig-script">Our Special Day</h2>
-      <WeddingCalendar groomDate={date} brideDate={data.brideEventDate} />
+      <div className="sig-calendar-with-photo">
+        <WeddingCalendar groomDate={date} brideDate={data.brideEventDate} />
+        <figure className="sig-calendar-photo">
+          {safeUrl(data.calendarImage) ? (
+            <img
+              src={safeUrl(data.calendarImage)}
+              alt="Ảnh cưới bên cạnh lịch ngày cưới"
+              loading="lazy"
+            />
+          ) : (
+            <div className="sig-calendar-photo-placeholder" aria-hidden="true">
+              ♡
+            </div>
+          )}
+          <figcaption>Our special day</figcaption>
+        </figure>
+      </div>
       <p className="sig-label sig-countdown-label">COUNTDOWN TO FOREVER</p>
       <Countdown dateString={date} />
       <div className="sig-calendar-doodle" aria-hidden="true">
@@ -280,20 +326,54 @@ function StorySection({ data }) {
 }
 
 function GallerySection({ images }) {
-  if (!images.length) return null;
+  if (!images || images.length === 0) return null;
+
+  const photos = images.slice(0, 18);
+  const featured = photos[0];
+  const remaining = photos.slice(1);
+
   return (
     <section className="sig-section sig-section-gallery" id="gallery">
       <span className="sig-label">THE BEAUTIFUL MOMENTS</span>
+
       <h2 className="sig-script">The Album</h2>
-      <div className="sig-gallery-grid">
-        {images.slice(0, 18).map((url, i) => (
-          <figure
-            key={`${url}-${i}`}
-            className={`sig-photo sig-photo-${i % 7}`}>
-            <img src={url} alt={`Khoảnh khắc cưới ${i + 1}`} loading="lazy" />
-            {i === 0 && <figcaption>Our love story</figcaption>}
-          </figure>
-        ))}
+
+      <div className="sig-album-v4">
+        {/* Ảnh chính - hiển thị toàn bộ ảnh */}
+        <figure className="sig-album-v4-feature">
+          <img
+            src={featured}
+            alt="Khoảnh khắc hạnh phúc của cô dâu chú rể"
+            loading="lazy"
+            decoding="async"
+          />
+
+          <figcaption>Our love story</figcaption>
+        </figure>
+
+        {/* Các ảnh còn lại - bố cục masonry */}
+        {remaining.length > 0 && (
+          <div
+            className={
+              "sig-album-v4-tiles" +
+              (remaining.length === 1 ? " sig-album-v4-tiles-single" : "")
+            }>
+            {remaining.map((url, index) => (
+              <figure className="sig-album-v4-item" key={`${url}-${index}`}>
+                <img
+                  src={url}
+                  alt={`Ảnh cưới ${index + 2}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="sig-album-v4-ornament" aria-hidden="true">
+        ✧ ♡ ✧
       </div>
     </section>
   );
@@ -520,10 +600,12 @@ function ThanksSection({ data }) {
       <div className="sig-thanks-content">
         <span className="sig-script">Thank you</span>
         <p>Cảm ơn bạn đã cùng chúng mình lưu giữ ngày hạnh phúc!</p>
-        <strong>
-          {data.bride} <i>&</i> {data.groom}
+        <strong className="sig-couple-stack sig-end-names">
+          <span style={coupleNameStyle(data.groom)}>{data.groom}</span>
+          <i>&amp;</i>
+          <span style={coupleNameStyle(data.bride)}>{data.bride}</span>
         </strong>
-        <small> WITH LOVE</small>
+        <small>LỜI HẸN STUDIO · WITH LOVE</small>
       </div>
     </footer>
   );
@@ -543,15 +625,17 @@ export default function SignatureWeddingSections({
   return (
     <>
       <ScrollReveal
-        refreshKey={`${theme}:${images.length}:${data.showGift}:${data.showRsvp}`}
+        refreshKey={`${theme}:${images.length}:${data.calendarImage || ""}:${
+          data.bridePortraitImage || ""
+        }:${data.groomPortraitImage || ""}:${data.showGift}:${data.showRsvp}`}
       />
       {theme === "midnight" ? (
         <>
           <ScheduleSection data={data} />
           <EventsSection data={data} />
           <CalendarSection data={data} />
-          <StorySection data={data} />
           <GallerySection images={images} />
+          <StorySection data={data} />
           <RSVPSection {...common} />
           <GiftsSection data={data} />
           <WishesSection {...common} wishes={wishes} />
@@ -560,9 +644,9 @@ export default function SignatureWeddingSections({
         <>
           <EventsSection data={data} />
           <CalendarSection data={data} />
+          <GallerySection images={images} />
           <StorySection data={data} />
           <RSVPSection {...common} />
-          <GallerySection images={images} />
           <WishesSection {...common} wishes={wishes} />
           <GiftsSection data={data} />
           <ScheduleSection data={data} />
