@@ -37,38 +37,78 @@ function PhotoUploader({ onUpload, label }) {
   const [uploadedUrl, setUploadedUrl] = useState("");
 
   const handleUpload = async (event) => {
-    const file = event.target.files?.[0];
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+
     if (!file || uploading) return;
+
+    const validMime = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/avif",
+    ].includes(file.type);
+
+    const validExtension = /\.(jpg|jpeg|png|webp|avif)$/i.test(file.name);
+
+    if (!validMime && !validExtension) {
+      setError("Chỉ hỗ trợ JPG, JPEG, PNG, WebP và AVIF");
+      input.value = "";
+      return;
+    }
 
     setUploading(true);
     setError("");
     setUploadedUrl("");
 
     try {
-      const formData = new FormData();
-      formData.append("photo", file);
+      // Bước 1: Lấy chữ ký từ server
+      const signResponse = await fetch("/admin/upload-signature", {
+        method: "POST",
+        credentials: "same-origin",
+      });
 
-      const response = await fetch("/admin/upload", {
+      const signData = await signResponse.json();
+
+      if (!signResponse.ok) {
+        throw new Error(signData.error || "Không thể xác thực upload");
+      }
+
+      // Bước 2: Gửi ảnh trực tiếp tới Cloudinary
+      const formData = new FormData();
+
+      formData.append("file", file);
+      formData.append("api_key", signData.apiKey);
+      formData.append("timestamp", String(signData.timestamp));
+      formData.append("folder", signData.folder);
+      formData.append("signature", signData.signature);
+
+      const uploadUrl =
+        `https://api.cloudinary.com/v1_1/` +
+        `${encodeURIComponent(signData.cloud)}/image/upload`;
+
+      const response = await fetch(uploadUrl, {
         method: "POST",
         body: formData,
-        credentials: "same-origin",
       });
 
       const result = await response.json();
 
-      if (!response.ok || !result.url) {
-        throw new Error(result.error || "Không thể tải ảnh lên Cloudinary");
+      if (!response.ok || !result.secure_url) {
+        throw new Error(
+          result.error?.message ||
+            `Cloudinary từ chối ảnh (HTTP ${response.status})`,
+        );
       }
 
-      // Cập nhật trực tiếp ảnh vào dữ liệu thiệp
-      onUpload(result.url);
-
-      setUploadedUrl(result.url);
+      // Bước 3: Lưu URL ảnh vào dữ liệu thiệp
+      onUpload(result.secure_url);
+      setUploadedUrl(result.secure_url);
     } catch (err) {
-      setError(err.message || "Upload ảnh thất bại");
+      setError(err.message || "Không thể tải ảnh lên Cloudinary");
     } finally {
       setUploading(false);
-      event.target.value = "";
+      input.value = "";
     }
   };
 
@@ -79,16 +119,14 @@ function PhotoUploader({ onUpload, label }) {
 
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif"
+          accept=".jpg,.jpeg,.png,.webp,.avif,image/jpeg,image/png,image/webp,image/avif"
           onChange={handleUpload}
           disabled={uploading}
         />
       </label>
 
       {uploading && (
-        <p style={{ color: "#927463", marginTop: 8 }}>
-          Đang upload lên Cloudinary, vui lòng đợi...
-        </p>
+        <p style={{ marginTop: 8 }}>Đang tải ảnh trực tiếp lên Cloudinary...</p>
       )}
 
       {error && (
@@ -103,28 +141,19 @@ function PhotoUploader({ onUpload, label }) {
             src={uploadedUrl}
             alt="Ảnh đã tải lên"
             style={{
+              display: "block",
               width: 150,
-              height: 185,
-              objectFit: "cover",
+              height: "auto",
+              maxHeight: 210,
+              objectFit: "contain",
               borderRadius: 10,
               border: "1px solid #eee",
             }}
-            onError={() =>
-              setError("Đã upload nhưng không tải được ảnh từ Cloudinary")
-            }
           />
 
           <p style={{ color: "#37835b", fontSize: 12 }}>
-            ✓ Đã upload lên Cloudinary
+            ✓ Đã tải ảnh lên thành công
           </p>
-
-          <a
-            href={uploadedUrl}
-            target="_blank"
-            rel="noreferrer"
-            style={{ fontSize: 12, textDecoration: "underline" }}>
-            Kiểm tra ảnh trên Cloudinary ↗
-          </a>
         </div>
       )}
     </div>
@@ -450,6 +479,57 @@ export default function EditorForm({
                 <small>
                   Chưa có ảnh riêng. Thiệp xem trước sẽ hiển thị ảnh mẫu.
                 </small>
+              )}
+            </div>
+
+            {/* BANNER CHIA SẺ MẠNG XÃ HỘI */}
+            <div className="field">
+              <label htmlFor="shareImageUrl">
+                Ảnh banner chia sẻ Zalo / Messenger / Facebook
+              </label>
+
+              <small>
+                Nên sử dụng ảnh ngang 1200 x 630 px, định dạng JPG, dung lượng
+                dưới 2 MB. Ảnh này chỉ xuất hiện khi chia sẻ đường dẫn, không
+                thay thế ảnh bìa thiệp.
+              </small>
+
+              <PhotoUploader
+                label="Tải ảnh banner chia sẻ"
+                onUpload={(url) => update("shareImage", url)}
+              />
+
+              <input
+                id="shareImageUrl"
+                type="url"
+                placeholder="Hoặc dán URL ảnh HTTPS"
+                value={data.shareImage || ""}
+                onChange={(e) => update("shareImage", e.target.value)}
+              />
+
+              {data.shareImage && (
+                <div style={{ marginTop: 14 }}>
+                  <img
+                    src={data.shareImage}
+                    alt="Ảnh chia sẻ hiện tại"
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      maxWidth: 400,
+                      aspectRatio: "1200 / 630",
+                      objectFit: "contain",
+                      borderRadius: 10,
+                      border: "1px solid #ddd",
+                    }}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => update("shareImage", "")}
+                    style={{ marginTop: 10 }}>
+                    Xóa ảnh banner chia sẻ
+                  </button>
+                </div>
               )}
             </div>
 

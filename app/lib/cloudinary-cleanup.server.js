@@ -45,6 +45,10 @@ export function getCloudinaryPublicId(value) {
 export function getImageIds(content = {}) {
   const images = [
     content?.coverImage,
+    content?.shareImage,
+    content?.calendarImage,
+    content?.bridePortraitImage,
+    content?.groomPortraitImage,
     content?.giftQrImage,
     content?.groomGiftQrImage,
     content?.brideGiftQrImage,

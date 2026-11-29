@@ -19,78 +19,172 @@ export async function loader({ request, params }) {
   if (!invite || !invite.published)
     throw new Response("Not found", { status: 404 });
 
-  const pageUrl = new URL(`/i/${encodeURIComponent(invite.slug)}`, request.url)
+  let publicOrigin = new URL(request.url).origin;
+
+  try {
+    const configured = new URL(process.env.APP_URL || "");
+    if (configured.protocol === "https:") {
+      publicOrigin = configured.origin;
+    }
+  } catch {
+    // Sử dụng domain của request hiện tại.
+  }
+
+  const pageUrl = new URL(`/i/${encodeURIComponent(invite.slug)}`, publicOrigin)
     .href;
 
   return json({ invite, pageUrl });
 }
 
-export const meta = ({ data }) => {
-  const content = data?.invite?.content;
-
-  if (!content) {
-    return [{ title: "Thiệp cưới | Lời Hẹn Studio" }];
+function socialImage(value, pageUrl) {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
   }
 
+  try {
+    const url = new URL(value.trim(), pageUrl);
+
+    // Ảnh phải truy cập công khai qua HTTPS.
+    if (url.protocol !== "https:") return null;
+
+    // Ảnh Cloudinary được chuyển về JPEG 1200x630.
+    // c_pad giữ toàn bộ ảnh, không cắt cô dâu/chú rể.
+    const match =
+      url.hostname === "res.cloudinary.com"
+        ? url.pathname.match(/^(\/[^/]+\/image\/upload\/)(v\d+\/.+)$/)
+        : null;
+
+    if (match) {
+      const filename = match[2].replace(/\.(?:png|jpe?g|webp|avif)$/i, ".jpg");
+
+      url.pathname =
+        match[1] +
+        "c_pad,w_1200,h_630,b_rgb:fffaf7,q_auto:good,f_jpg/" +
+        filename;
+
+      url.search = "";
+
+      return {
+        url: url.href,
+        mime: "image/jpeg",
+        width: 1200,
+        height: 630,
+      };
+    }
+
+    const mime = /\.jpe?g$/i.test(url.pathname)
+      ? "image/jpeg"
+      : /\.png$/i.test(url.pathname)
+      ? "image/png"
+      : "";
+
+    return { url: url.href, mime };
+  } catch {
+    return null;
+  }
+}
+
+export const meta = ({ data }) => {
+  const content = data?.invite?.content || {};
+
+  const pageUrl = data?.pageUrl || "https://thiepcuoionline-beta.vercel.app/";
+
   const groom = String(content.groom || "Chú rể").trim();
+
   const bride = String(content.bride || "Cô dâu").trim();
 
   const title = `Thiệp cưới ${groom} & ${bride} | Lời Hẹn Studio`;
 
   const description = String(
-    content.subtitle || "Trân trọng kính mời bạn đến dự lễ thành hôn.",
+    content.subtitle ||
+      "Trân trọng kính mời bạn đến chung vui trong ngày hạnh phúc.",
   ).trim();
 
-  const candidates = [
+  const gallery = Array.isArray(content.gallery) ? content.gallery : [];
+
+  // Ưu tiên ảnh banner riêng, sau đó ảnh bìa.
+  const image = [
+    content.shareImage,
     content.coverImage,
     content.calendarImage,
-    ...(Array.isArray(content.gallery) ? content.gallery : []),
-  ];
-
-  const image = candidates.find(
-    (value) => typeof value === "string" && value.trim(),
-  );
-
-  let imageUrl = "";
-
-  if (image) {
-    try {
-      const url = new URL(image, data.pageUrl);
-      if (url.protocol === "https:" || url.protocol === "http:") {
-        imageUrl = url.href;
-      }
-    } catch {
-      // Bỏ qua ảnh có URL không hợp lệ
-    }
-  }
+    ...gallery,
+  ]
+    .map((value) => socialImage(value, pageUrl))
+    .find(Boolean) || {
+    url: new URL("/og-default.jpg", pageUrl).href,
+    mime: "image/jpeg",
+    width: 1200,
+    height: 630,
+  };
 
   return [
     { title },
-    { name: "description", content: description },
+
+    {
+      name: "description",
+      content: description,
+    },
 
     { property: "og:type", content: "website" },
     { property: "og:locale", content: "vi_VN" },
     { property: "og:title", content: title },
-    { property: "og:description", content: description },
-    { property: "og:url", content: data.pageUrl },
+    {
+      property: "og:description",
+      content: description,
+    },
+    { property: "og:url", content: pageUrl },
 
-    ...(imageUrl
+    {
+      property: "og:image",
+      content: image.url,
+    },
+    {
+      property: "og:image:secure_url",
+      content: image.url,
+    },
+    {
+      property: "og:image:alt",
+      content: `Thiệp cưới ${groom} và ${bride}`,
+    },
+
+    ...(image.mime
       ? [
-          { property: "og:image", content: imageUrl },
           {
-            property: "og:image:alt",
-            content: `Ảnh cưới ${groom} và ${bride}`,
-          },
-          {
-            name: "twitter:card",
-            content: "summary_large_image",
-          },
-          {
-            name: "twitter:image",
-            content: imageUrl,
+            property: "og:image:type",
+            content: image.mime,
           },
         ]
       : []),
+
+    ...(image.width
+      ? [
+          {
+            property: "og:image:width",
+            content: String(image.width),
+          },
+          {
+            property: "og:image:height",
+            content: String(image.height),
+          },
+        ]
+      : []),
+
+    {
+      name: "twitter:card",
+      content: "summary_large_image",
+    },
+    {
+      name: "twitter:title",
+      content: title,
+    },
+    {
+      name: "twitter:description",
+      content: description,
+    },
+    {
+      name: "twitter:image",
+      content: image.url,
+    },
   ];
 };
 
