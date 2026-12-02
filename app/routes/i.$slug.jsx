@@ -58,9 +58,7 @@ function socialImage(value, pageUrl) {
       const filename = match[2].replace(/\.(?:png|jpe?g|webp|avif)$/i, ".jpg");
 
       url.pathname =
-        match[1] +
-        "c_pad,w_1200,h_630,b_rgb:fffaf7,q_auto:good,f_jpg/" +
-        filename;
+        match[1] + "c_fill,g_auto,w_1200,h_630,q_auto:good,f_jpg/" + filename;
 
       url.search = "";
 
